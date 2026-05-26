@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Virement</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+</head>
+<body class="p-4">
+<div class="container">
+    <div class="d-flex justify-content-between mb-3">
+        <h2>Effectuer un Virement</h2>
+        <div>
+            <a class="btn btn-secondary me-2" href="/comptes/historique">Historique</a>
+            <a class="btn btn-primary" href="/comptes">Retour aux comptes</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form action="/comptes/virement/execute" method="post" class="needs-validation">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="ribSource" class="form-label">Compte Source (RIB)</label>
+                        <select class="form-select" id="ribSource" name="ribSource" required>
+                            <option value="">-- Sélectionner un compte --</option>
+                            <option th:each="compte : ${userComptes != null ? userComptes : allComptes}" 
+                                    th:value="${compte.rib}"
+                                    th:text="${compte.rib} + ' - ' + ${compte.client != null ? compte.client.nom + ' ' + compte.client.prenom : ''} + ' (Solde: ' + ${compte.solde} + '€)'">
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="ribDestination" class="form-label">Compte Destination (RIB)</label>
+                        <select class="form-select" id="ribDestination" name="ribDestination" required>
+                            <option value="">-- Sélectionner un compte --</option>
+                            <option th:each="compte : ${allComptes}" 
+                                    th:value="${compte.rib}"
+                                    th:text="${compte.rib} + ' - ' + ${compte.client != null ? compte.client.nom + ' ' + compte.client.prenom : ''}">
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="montant" class="form-label">Montant (€)</label>
+                        <input type="number" step="0.01" class="form-control" id="montant" name="montant" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="description" class="form-label">Description</label>
+                        <input type="text" class="form-control" id="description" name="description" placeholder="Optionnel">
+                    </div>
+                </div>
+
+                <div th:if="${param.error}" class="alert alert-danger" role="alert">
+                    Erreur: Solde insuffisant ou compte invalide
+                </div>
+
+                <button type="submit" class="btn btn-success">Effectuer le virement</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>
